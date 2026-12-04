@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3.3 Evaporation & Condensation Studio | Altakween Private Schools</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Fredoka"', 'sans-serif'],
+            arabic: ['"Cairo"', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              950: '#041e33',
+              900: '#082f49',
+              800: '#075985',
+              700: '#0369a1',
+              600: '#0284c7',
+              500: '#0ea5e9',
+              100: '#e0f2fe',
+              50: '#f0f9ff'
+            },
+            sun: {
+              600: '#d97706',
+              500: '#f59e0b',
+              400: '#fbbf24',
+              100: '#fef3c7',
+              50: '#fffbeb'
+            },
+            coral: {
+              600: '#e11d48',
+              500: '#f43f5e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f0f9ff;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Subtle science lab dot matrix background */
+    .studio-grid {
+      background-image: radial-gradient(#0284c720 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+
+    /* Module transitions */
+    .module-panel {
+      display: none;
+      animation: panelEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .module-panel.active {
+      display: block;
+    }
+
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tactile 3D button press */
+    .btn-lab {
+      transition: all 0.16s ease;
+      box-shadow: 0 4px 0 rgba(7, 89, 133, 0.2);
+    }
+    .btn-lab:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(7, 89, 133, 0.2);
+    }
+    .btn-lab:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(7, 89, 133, 0.2);
+    }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #0284c7;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Floating vapor animation for SVG elements */
+    @keyframes floatUpFade {
+      0% { transform: translateY(0) scale(0.8); opacity: 0.85; }
+      100% { transform: translateY(-38px) scale(1.25); opacity: 0; }
+    }
+    .vapor-rise {
+      animation: floatUpFade 2.2s infinite ease-out;
+    }
+
+    /* Hide scrollbar on mobile tab bar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="studio-grid min-h-screen flex flex-col font-sans antialiased selection:bg-ocean-500 selection:text-white">
+
+  <!-- =======================================================================
+       TOP STUDIO HEADER & 5-MODULE NAVIGATION
+  ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Lesson Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-ocean-800 via-ocean-600 to-cyan-500 text-white flex items-center justify-center shadow-md shrink-0">
+            <i class="fa-solid fa-droplet text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-ocean-800">
+                Altakween Private Schools
+              </span>
+              <span class="font-arabic text-xs font-bold text-sun-600">مدارس التكوين الخاصة</span>
+            </div>
+            <h1 class="font-display font-bold text-base sm:text-xl text-slate-900 leading-tight">
+              3.3 Evaporation and Condensation
+            </h1>
+          </div>
+        </div>
+
+        <!-- Right Controls: Sound Toggle, Objectives Modal, XP & Scientist Rank -->
+        <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+          <!-- Web Audio Sound Toggle -->
+          <button onclick="toggleSoundFX()" id="sound-toggle-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 text-ocean-700 border border-sky-200 hover:bg-sky-100 transition" title="Toggle Lab Sound Effects">
+            <i id="sound-icon" class="fa-solid fa-volume-high text-ocean-600"></i>
+            <span class="hidden sm:inline" id="sound-label">SFX On</span>
+          </button>
+
+          <!-- Learning Objectives Trigger -->
+          <button onclick="toggleGoalsModal(true)" class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+            <i class="fa-solid fa-bullseye text-sun-600"></i>
+            <span>We are going to...</span>
+          </button>
+
+          <!-- XP & Scientist Rank Pill -->
+          <div class="flex items-center gap-2 bg-gradient-to-r from-ocean-900 to-ocean-800 text-white px-3.5 py-1.5 rounded-2xl shadow-sm">
+            <div class="w-7 h-7 rounded-full bg-sun-400 text-ocean-950 flex items-center justify-center shadow-sm">
+              <i class="fa-solid fa-star text-xs"></i>
+            </div>
+            <div class="leading-none">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-200">Lab XP</div>
+              <div class="font-display font-bold text-sm sm:text-base"><span id="xp-display">0</span> <span class="text-xs font-normal text-sky-300">/ 600</span></div>
+            </div>
+            <span id="rank-badge" class="hidden sm:inline-block ml-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sun-500 text-ocean-950">
+              Water Cadet
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Seamless Module Navigation Tabs -->
+      <nav class="mt-2.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Lesson 3.3 Modules">
+        <button onclick="switchTab('mod1')" id="tab-mod1" class="nav-tab active flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-ocean-700 text-white shadow-sm transition">
+          <i class="fa-solid fa-hand-holding-droplet"></i>
+          <span>1. Wet Spot Warm-Up & Vocab</span>
+        </button>
+
+        <button onclick="switchTab('mod2')" id="tab-mod2" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-sky-50 text-slate-700 hover:bg-sky-100 transition">
+          <i class="fa-solid fa-atom"></i>
+          <span>2. Particle Physics Lab</span>
+        </button>
+
+        <button onclick="switchTab('mod3')" id="tab-mod3" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-sky-50 text-slate-700 hover:bg-sky-100 transition">
+          <i class="fa-solid fa-glass-water"></i>
+          <span>3. Think Like a Scientist 1</span>
+        </button>
+
+        <button onclick="switchTab('mod4')" id="tab-mod4" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-sky-50 text-slate-700 hover:bg-sky-100 transition">
+          <i class="fa-solid fa-cloud-sun-rain"></i>
+          <span>4. Interactive Water Cycle</span>
+        </button>
+
+        <button onclick="switchTab('mod5')" id="tab-mod5" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-sky-50 text-slate-700 hover:bg-sky-100 transition">
+          <i class="fa-solid fa-award"></i>
+          <span>5. Mastery & Reflection</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION AREA -->
+  <div id="toast-area" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- =====================================================================
+         MODULE 1: WET SPOT WARM-UP (PAGE 71) & VOCABULARY EXPLORER
+    ====================================================================== -->
+    <section id="mod1" class="module-panel active space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-ocean-900 via-ocean-800 to-cyan-700 rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">
+              <i class="fa-solid fa-hand-sparkles text-sun-400"></i> Getting Started • Page 71
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">The Disappearing Wet Spot Investigation</h2>
+            <p class="text-sky-100 text-sm sm:text-base mt-1">
+              Dip your finger in water, touch the paper towel to make a wet spot, and discover where the water goes when it dries!
+            </p>
+          </div>
+          <button onclick="toggleGoalsModal(true)" class="bg-sun-400 hover:bg-sun-300 text-ocean-950 font-bold px-4 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2 shrink-0 shadow-md transition">
+            <i class="fa-solid fa-list-check"></i> Lesson Goals
+          </button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE PAPER TOWEL & WATER DROP BENCH -->
+      <div class="bg-white rounded-3xl border-2 border-sky-100 shadow-md overflow-hidden">
+        <div class="p-4 sm:p-5 bg-sky-50/80 border-b border-sky-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-900 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-ocean-600 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-droplet"></i></span>
+              Interactive Paper Towel Lab Bench
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600">Follow the 3 lab steps below and watch the microscopic water vapour particles escape!</p>
+          </div>
+
+          <!-- Step Status Pill -->
+          <div id="wetspot-status-pill" class="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200">
+            Step 1: Tap the Glass of Water to dip your finger
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Interactive SVG + Canvas Stage -->
+          <div class="lg:col-span-7 p-5 bg-gradient-to-b from-sky-50 to-white flex flex-col justify-between relative min-h-[340px]">
+            <div class="relative w-full h-64 sm:h-72 rounded-2xl border-2 border-dashed border-sky-200 bg-white/80 overflow-hidden flex items-center justify-around px-3">
+              <!-- Live Vapour Particle Canvas Overlay -->
+              <canvas id="wetSpotCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+              <!-- Interactive Glass of Water -->
+              <div onclick="dipFingerInWater()" class="cursor-pointer group flex flex-col items-center z-10 select-none">
+                <div class="relative">
+                  <svg class="w-24 h-36 sm:w-28 sm:h-40 transition-transform group-hover:scale-105" viewBox="0 0 120 160">
+                    <!-- Glass body -->
+                    <path d="M22 20 L30 145 Q31 152 38 152 L82 152 Q89 152 90 145 L98 20 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+                    <!-- Water inside -->
+                    <path d="M25 55 L30 144 Q31 150 38 150 L82 150 Q89 150 90 144 L95 55 Z" fill="#38bdf8" opacity="0.8"/>
+                    <ellipse cx="60" cy="55" rx="35" ry="6" fill="#7dd3fc"/>
+                    <!-- Ripples when dipped -->
+                    <ellipse id="water-ripple" cx="60" cy="55" rx="12" ry="3" fill="none" stroke="#ffffff" stroke-width="2" opacity="0"/>
+                  </svg>
+                  <span id="finger-badge" class="hidden absolute -top-2 -right-2 bg-ocean-600 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow">
+                    <i class="fa-solid fa-droplet mr-1"></i>Finger Wet!
+                  </span>
+                </div>
+                <span class="mt-1 text-xs font-bold text-ocean-800 bg-sky-100 px-3 py-1 rounded-full group-hover:bg-ocean-600 group-hover:text-white transition">
+                  1. Tap Glass of Water
+                </span>
+              </div>
+
+              <!-- Interactive Paper Towel Sheet -->
+              <div onclick="touchPaperTowel()" class="cursor-pointer group flex flex-col items-center z-10 select-none">
+                <div class="relative">
+                  <svg class="w-44 h-36 sm:w-56 sm:h-40 transition-transform group-hover:scale-102" viewBox="0 0 220 150">
+                    <!-- Paper Towel Sheet -->
+                    <rect x="15" y="20" width="190" height="110" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <!-- Embossed paper texture dots -->
+                    <g fill="#e2e8f0">
+                      <circle cx="35" cy="40" r="2"/><circle cx="70" cy="40" r="2"/><circle cx="105" cy="40" r="2"/><circle cx="140" cy="40" r="2"/><circle cx="175" cy="40" r="2"/>
+                      <circle cx="35" cy="75" r="2"/><circle cx="70" cy="75" r="2"/><circle cx="140" cy="75" r="2"/><circle cx="175" cy="75" r="2"/>
+                      <circle cx="35" cy="110" r="2"/><circle cx="70" cy="110" r="2"/><circle cx="105" cy="110" r="2"/><circle cx="140" cy="110" r="2"/><circle cx="175" cy="110" r="2"/>
+                    </g>
+                    <!-- Dynamic Wet Spot -->
+                    <ellipse id="paper-wet-spot" cx="110" cy="75" rx="0" ry="0" fill="#38bdf8" opacity="0.55"/>
+                    <ellipse id="paper-wet-core" cx="110" cy="75" rx="0" ry="0" fill="#0284c7" opacity="0.4"/>
+                  </svg>
+                </div>
+                <span class="mt-1 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-full group-hover:bg-ocean-600 group-hover:text-white transition">
+                  2. Tap Paper Towel
+                </span>
+              </div>
+            </div>
+
+            <!-- Drying Controls (Time-Lapse Slider + Warm Fan Toggle) -->
+            <div class="mt-4 bg-sky-50/90 p-4 rounded-2xl border border-sky-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="w-full sm:w-3/5">
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                  <span><i class="fa-regular fa-clock text-ocean-600 mr-1"></i> Wait a Few Minutes (Time-Lapse)</span>
+                  <span id="wetspot-time-label" class="text-ocean-700">0 mins (Make wet spot first)</span>
+                </div>
+                <input type="range" id="wetspot-slider" min="0" max="100" value="0" oninput="updateWetSpotDrying(this.value)" class="w-full bg-sky-200" disabled />
+              </div>
+
+              <button onclick="toggleWarmBreeze()" id="breeze-btn" class="btn-lab w-full sm:w-auto px-4 py-2.5 rounded-xl bg-sun-500 hover:bg-sun-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wind"></i>
+                <span id="breeze-btn-text">Add Warm Breeze / Fan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Getting Started 4 Textbook Questions (Page 71) -->
+          <div class="lg:col-span-5 p-5 bg-white border-t lg:border-t-0 lg:border-l border-sky-100 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-coral-600">
+                  <i class="fa-solid fa-comments mr-1"></i> Getting Started Questions (p. 71)
+                </span>
+                <span class="text-xs font-bold text-slate-500"><span id="gs-score">0</span>/4 Answered</span>
+              </div>
+
+              <div id="getting-started-questions" class="space-y-2.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="mt-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              <strong><i class="fa-solid fa-sun text-sun-600 mr-1"></i> Real-World Connection (Oman):</strong> Just like the wet paper towel dries in warm air, hanging wet clothes outside in Muscat's warm sunshine dries them quickly!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE VOCABULARY EXPLORER (All 6 Words from p. 71) -->
+      <div class="bg-white rounded-3xl border-2 border-sky-100 p-5 sm:p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-display font-bold text-xl text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-book-bookmark text-sun-500"></i> Lesson 3.3 Science Word Bank
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600">Tap the speaker icon to hear each word, then complete the quick match challenge below!</p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-ocean-800">6 Essential Keywords</span>
+        </div>
+
+        <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Mini Vocabulary Quick-Match Check -->
+        <div class="bg-gradient-to-r from-sky-50 to-indigo-50 rounded-2xl p-4 border border-sky-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-ocean-800">
+              <i class="fa-solid fa-puzzle-piece mr-1"></i> Quick Vocab Check: Which word means...
+            </span>
+            <span class="text-xs font-bold text-ocean-700">Matched: <span id="vocab-match-count">0</span>/3</span>
+          </div>
+          <div id="vocab-mini-quiz" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Tab Button -->
+      <div class="flex justify-end">
+        <button onclick="switchTab('mod2')" class="btn-lab bg-ocean-700 hover:bg-ocean-800 text-white font-display font-bold px-6 py-3.5 rounded-2xl flex items-center gap-2">
+          <span>Continue to Module 2: Particle Physics Lab</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         MODULE 2: PARTICLE PHYSICS LAB (EVAPORATION & CONDENSATION, P. 72)
+    ====================================================================== -->
+    <section id="mod2" class="module-panel space-y-6">
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-ocean-950 via-ocean-800 to-sky-700 rounded-3xl p-5 sm:p-6 text-white shadow-lg">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">
+          <i class="fa-solid fa-atom text-sun-400"></i> Particle Model • Page 72
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold">Evaporation & Condensation Particle Simulator</h2>
+        <p class="text-sky-100 text-sm sm:text-base mt-1">
+          Control <strong>Heat Energy</strong> and place a <strong>Cold Lid / Mirror</strong> above the red water bowl to observe how water changes between liquid and gas!
+        </p>
+      </div>
+
+      <!-- LIVE PARTICLE SIMULATOR CARD -->
+      <div class="bg-white rounded-3xl border-2 border-sky-100 shadow-md overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Left 7 Cols: HTML5 Particle Physics Canvas -->
+          <div class="lg:col-span-7 bg-slate-950 p-4 sm:p-5 flex flex-col justify-between min-h-[420px]">
+            <!-- Top Telemetry HUD -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 z-10">
+              <div class="flex items-center gap-2">
+                <span id="temp-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                  <i class="fa-solid fa-temperature-half mr-1"></i> Water Temp: 25°C (Room Temp)
+                </span>
+                <span id="lid-badge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                  <i class="fa-solid fa-snowflake mr-1"></i> Cold Lid Active (5°C)
+                </span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400">
+                Vapour Particles in Air: <strong id="vapour-counter" class="text-sky-400">0</strong>
+              </span>
+            </div>
+
+            <!-- Responsive Canvas (Red Bowl + Escaping & Condensing Water Particles) -->
+            <div id="p2-canvas-wrapper" class="relative flex-1 w-full rounded-2xl overflow-hidden border border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950">
+              <canvas id="evapParticleCanvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Live State Change Equation Bar -->
+            <div id="state-equation-bar" class="mt-3 rounded-2xl bg-slate-900 border border-slate-700 p-3 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-bold text-white">
+              <span class="px-3 py-1 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30">liquid</span>
+              <span id="eq-operator" class="text-amber-400 text-base">+ heat</span>
+              <i class="fa-solid fa-arrow-right text-slate-400"></i>
+              <span id="eq-product" class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/30">gas (water vapour)</span>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols: Interactive Controls & Scientific Explanation -->
+          <div class="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between space-y-5 bg-white">
+            <div class="space-y-4">
+              <h3 class="font-display font-bold text-xl text-slate-900">Lab Energy Controls</h3>
+
+              <!-- Heat Energy Slider -->
+              <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="heat-slider" class="text-xs sm:text-sm font-bold text-slate-800">
+                    <i class="fa-solid fa-fire-flame-curved text-sun-600 mr-1"></i> Heat Energy Level
+                  </label>
+                  <span id="heat-level-text" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900">
+                    Warm (25°C)
+                  </span>
+                </div>
+                <input type="range" id="heat-slider" min="10" max="45" value="25" oninput="updateHeatEnergy(this.value)" class="w-full bg-gradient-to-r from-sky-300 via-amber-300 to-rose-500" />
+                <div class="flex justify-between text-[11px] font-bold text-slate-500 mt-1.5">
+                  <span>10°C Cool</span>
+                  <span>25°C Room</span>
+                  <span>45°C Hot Sun</span>
+                </div>
+              </div>
+
+              <!-- Cold Lid / Mirror Toggle (Condensation & Reverse Process) -->
+              <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-200 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-snowflake text-ocean-600"></i> Cold Lid / Mirror Above Bowl
+                  </div>
+                  <p class="text-xs text-slate-600 mt-0.5">
+                    Cool the water vapour to see <strong>condensation</strong> (the reverse of evaporation)!
+                  </p>
+                </div>
+                <button onclick="toggleColdLid()" id="cold-lid-btn" class="btn-lab shrink-0 px-4 py-2.5 rounded-xl bg-white border-2 border-ocean-600 text-ocean-700 font-bold text-xs sm:text-sm transition">
+                  Place Cold Lid
+                </button>
+              </div>
+
+              <!-- Dynamic Particle Explanation Box -->
+              <div id="particle-explanation-card" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-ocean-700">
+                  <i class="fa-solid fa-microscope mr-1"></i> What is happening to the particles?
+                </div>
+                <p id="particle-exp-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Some particles at the surface of the liquid gain heat energy. They move faster and further apart until they escape into the surrounding air as a gas called <strong>water vapour</strong>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive Concept Check -->
+            <div class="pt-3 border-t border-slate-100">
+              <p class="text-xs font-bold text-slate-800 mb-2">
+                Quick Check: Condensation is the <span class="underline text-ocean-700">reverse</span> of evaporation. What happens when water vapour touches a cold surface?
+              </p>
+              <div class="grid grid-cols-1 gap-2">
+                <button onclick="checkMod2Concept(this, true)" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 hover:border-ocean-500 text-xs font-semibold transition">
+                  A. Gas particles lose heat energy, slow down, move closer together, and form liquid droplets.
+                </button>
+                <button onclick="checkMod2Concept(this, false)" class="text-left px-3.5 py-2 rounded-xl border border-slate-200 hover:border-ocean-500 text-xs font-semibold transition">
+                  B. Gas particles gain heat energy and turn into solid ice cubes instantly.
+                </button>
+              </div>
+              <div id="mod2-concept-fb" class="hidden mt-2 text-xs font-bold p-2.5 rounded-xl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="flex justify-between">
+        <button onclick="switchTab('mod1')" class="px-5 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Back
+        </button>
+        <button onclick="switchTab('mod3')" class="btn-lab bg-ocean-700 hover:bg-ocean-800 text-white font-display font-bold px-6 py-3.5 rounded-2xl flex items-center gap-2">
+          <span>Continue to Module 3: Think Like a Scientist 1</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         MODULE 3: THINK LIKE A SCIENTIST 1 (TWO-GLASS FAIR TEST, PP. 72–73)
+    ====================================================================== -->
+    <section id="mod3" class="module-panel space-y-6">
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-indigo-800 via-purple-800 to-ocean-800 rounded-3xl p-5 sm:p-6 text-white shadow-lg">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">
+          <i class="fa-solid fa-flask-vial text-sun-400"></i> Think Like a Scientist 1 • Pages 72–73
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold">Investigate Evaporation: Warm Place vs. Cool Place</h2>
+        <p class="text-indigo-100 text-sm sm:text-base mt-1">
+          Set up two identical glasses with 100 ml of water, mark the start level, make your scientific prediction, and run a 2-day time-lapse!
+        </p>
+      </div>
+
+      <!-- STEP-BY-STEP INTERACTIVE TWO-GLASS EXPERIMENT -->
+      <div class="bg-white rounded-3xl border-2 border-purple-100 shadow-md overflow-hidden">
+        <!-- Progress Stepper Bar -->
+        <div class="bg-purple-50/90 px-4 sm:px-6 py-3.5 border-b border-purple-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-purple-900">
+            <span class="w-7 h-7 rounded-full bg-purple-700 text-white flex items-center justify-center text-xs" id="exp-step-num">1</span>
+            <span id="exp-step-title">Step 1: Measure 100 ml into Both Glasses & Mark Start Level</span>
+          </div>
+          <button onclick="resetTwoGlassExp()" class="text-xs font-bold text-purple-700 hover:underline">
+            <i class="fa-solid fa-rotate-right mr-1"></i> Reset Experiment
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Left 7 Cols: Visual Two-Glass Lab Bench -->
+          <div class="lg:col-span-7 p-5 bg-slate-50 flex flex-col justify-between">
+            <!-- Split Environment Stage (Warm Sunny Window vs Cool Shaded Cupboard) -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-5">
+              <!-- GLASS A: WARM SUNNY PLACE -->
+              <div class="rounded-3xl border-2 border-amber-300 bg-gradient-to-b from-amber-100 via-amber-50 to-white p-4 flex flex-col items-center justify-between relative overflow-hidden shadow-sm">
+                <div class="w-full flex items-center justify-between z-10 mb-2">
+                  <span class="text-xs font-extrabold text-amber-900 bg-amber-200/80 px-2.5 py-1 rounded-full">
+                    <i class="fa-solid fa-sun text-sun-600 mr-1"></i> Glass A: Warm Place
+                  </span>
+                  <span class="text-xs font-mono font-bold text-amber-900" id="glassA-vol-label">0 ml</span>
+                </div>
+
+                <!-- Animated Sun Corner -->
+                <svg class="w-14 h-14 text-sun-400 animate-spin" style="animation-duration: 24s;" viewBox="0 0 64 64" fill="currentColor">
+                  <circle cx="32" cy="32" r="14"/>
+                  <g stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                    <line x1="32" y1="4" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="60"/>
+                    <line x1="4" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="60" y2="32"/>
+                    <line x1="12" y1="12" x2="18" y2="18"/><line x1="46" y1="46" x2="52" y2="52"/>
+                    <line x1="52" y1="12" x2="46" y2="18"/><line x1="18" y1="46" x2="12" y2="52"/>
+                  </g>
+                </svg>
+
+                <!-- Glass A SVG -->
+                <div class="relative my-2">
+                  <svg class="w-32 h-44 sm:w-36 sm:h-48" viewBox="0 0 140 190">
+                    <!-- Shadow -->
+                    <ellipse cx="78" cy="178" rx="45" ry="7" fill="#fde68a"/>
+                    <!-- Glass Outline -->
+                    <path d="M25 20 L35 168 Q36 176 44 176 L96 176 Q104 176 105 168 L115 20 Z" fill="rgba(255,255,255,0.75)" stroke="#475569" stroke-width="3"/>
+                    <!-- Water Fill (100 ml = y:66 to y:174, height:108) -->
+                    <rect id="glassA-water" x="31" y="174" width="78" height="0" rx="4" fill="#38bdf8" opacity="0.82"/>
+                    <!-- Day 0 Marker Line (100 ml) -->
+                    <line id="glassA-mark-start" x1="33" y1="66" x2="107" y2="66" stroke="#1e293b" stroke-width="3" stroke-dasharray="4 2" opacity="0"/>
+                    <text id="glassA-mark-start-txt" x="70" y="61" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e293b" opacity="0">Start (100 ml)</text>
+                    <!-- Day 2 Marker Line (62 ml -> y:107) -->
+                    <line id="glassA-mark-end" x1="36" y1="107" x2="104" y2="107" stroke="#e11d48" stroke-width="3" opacity="0"/>
+                    <text id="glassA-mark-end-txt" x="70" y="121" text-anchor="middle" font-size="9" font-weight="bold" fill="#be123c" opacity="0">Day 2 (~62 ml)</text>
+                    <!-- Escaping Vapour Arrows -->
+                    <g id="glassA-vapour" opacity="0">
+                      <circle cx="55" cy="52" r="3" fill="#0284c7" class="vapor-rise"/>
+                      <circle cx="72" cy="46" r="3" fill="#0284c7" class="vapor-rise" style="animation-delay:0.5s"/>
+                      <circle cx="88" cy="54" r="3" fill="#0284c7" class="vapor-rise" style="animation-delay:1.1s"/>
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="text-[11px] font-bold text-amber-800 text-center">Sunny Window (38°C)</div>
+              </div>
+
+              <!-- GLASS B: COOL SHADED PLACE -->
+              <div class="rounded-3xl border-2 border-slate-300 bg-gradient-to-b from-slate-200 via-slate-100 to-white p-4 flex flex-col items-center justify-between relative overflow-hidden shadow-sm">
+                <div class="w-full flex items-center justify-between z-10 mb-2">
+                  <span class="text-xs font-extrabold text-slate-800 bg-slate-300/80 px-2.5 py-1 rounded-full">
+                    <i class="fa-solid fa-cloud text-slate-600 mr-1"></i> Glass B: Cool Place
+                  </span>
+                  <span class="text-xs font-mono font-bold text-slate-800" id="glassB-vol-label">0 ml</span>
+                </div>
+
+                <!-- Cool Shade Icon -->
+                <div class="w-14 h-14 rounded-full bg-slate-300/70 text-slate-600 flex items-center justify-center text-2xl">
+                  <i class="fa-solid fa-temperature-low"></i>
+                </div>
+
+                <!-- Glass B SVG -->
+                <div class="relative my-2">
+                  <svg class="w-32 h-44 sm:w-36 sm:h-48" viewBox="0 0 140 190">
+                    <!-- Glass Outline -->
+                    <path d="M25 20 L35 168 Q36 176 44 176 L96 176 Q104 176 105 168 L115 20 Z" fill="rgba(255,255,255,0.75)" stroke="#475569" stroke-width="3"/>
+                    <!-- Water Fill -->
+                    <rect id="glassB-water" x="31" y="174" width="78" height="0" rx="4" fill="#38bdf8" opacity="0.82"/>
+                    <!-- Day 0 Marker Line (100 ml) -->
+                    <line id="glassB-mark-start" x1="33" y1="66" x2="107" y2="66" stroke="#1e293b" stroke-width="3" stroke-dasharray="4 2" opacity="0"/>
+                    <text id="glassB-mark-start-txt" x="70" y="61" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e293b" opacity="0">Start (100 ml)</text>
+                    <!-- Day 2 Marker Line (91 ml -> y:76) -->
+                    <line id="glassB-mark-end" x1="34" y1="76" x2="106" y2="76" stroke="#e11d48" stroke-width="3" opacity="0"/>
+                    <text id="glassB-mark-end-txt" x="70" y="90" text-anchor="middle" font-size="9" font-weight="bold" fill="#be123c" opacity="0">Day 2 (~91 ml)</text>
+                    <!-- Slow Vapour -->
+                    <g id="glassB-vapour" opacity="0">
+                      <circle cx="70" cy="54" r="2.5" fill="#0284c7" class="vapor-rise"/>
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="text-[11px] font-bold text-slate-700 text-center">Cool Shaded Cupboard (18°C)</div>
+              </div>
+            </div>
+
+            <!-- Interactive Lab Action Controls -->
+            <div class="mt-4 bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-center gap-2.5">
+              <button onclick="pour100mlBoth()" id="btn-exp-pour" class="btn-lab bg-ocean-600 hover:bg-ocean-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl flex items-center gap-2">
+                <i class="fa-solid fa-fill-drip"></i> 1. Pour 100 ml into Both
+              </button>
+
+              <button onclick="markStartLevel()" id="btn-exp-mark1" class="btn-lab bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 opacity-50" disabled>
+                <i class="fa-solid fa-pen"></i> 2. Mark Start Line
+              </button>
+
+              <button onclick="runTwoDayTimelapse()" id="btn-exp-timelapse" class="btn-lab bg-sun-500 hover:bg-sun-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 opacity-50" disabled>
+                <i class="fa-solid fa-forward-fast"></i> 4. Leave for 2 Days
+              </button>
+
+              <button onclick="markDay2Level()" id="btn-exp-mark2" class="btn-lab bg-coral-600 hover:bg-coral-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 opacity-50" disabled>
+                <i class="fa-solid fa-marker"></i> 5. Mark Day 2 Level
+              </button>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols: Prediction Card & Fair Test Variable Sorter -->
+          <div class="lg:col-span-5 p-5 bg-white border-t lg:border-t-0 lg:border-l border-purple-100 flex flex-col justify-between space-y-5">
+            <!-- Step 3: Prediction Selector -->
+            <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200">
+              <div class="text-xs font-bold uppercase tracking-wider text-purple-800 mb-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Step 3: Make Your Scientific Prediction
+              </div>
+              <p class="text-xs text-slate-700 mb-2.5">
+                Before running the 2-day time-lapse, predict which glass will have <strong>less water</strong> after two days:
+              </p>
+              <div class="space-y-2" id="prediction-buttons">
+                <button onclick="makePrediction('A')" class="pred-btn w-full text-left px-3.5 py-2 rounded-xl bg-white border border-purple-200 hover:border-purple-500 text-xs font-bold transition">
+                  Glass A (Warm Place) will have less water because heat makes water evaporate faster.
+                </button>
+                <button onclick="makePrediction('B')" class="pred-btn w-full text-left px-3.5 py-2 rounded-xl bg-white border border-purple-200 hover:border-purple-500 text-xs font-bold transition">
+                  Glass B (Cool Place) will have less water because cold air absorbs water faster.
+                </button>
+                <button onclick="makePrediction('same')" class="pred-btn w-full text-left px-3.5 py-2 rounded-xl bg-white border border-purple-200 hover:border-purple-500 text-xs font-bold transition">
+                  Both glasses will have the exact same amount of water left.
+                </button>
+              </div>
+              <div id="prediction-feedback" class="hidden mt-2.5 text-xs font-bold p-2.5 rounded-xl"></div>
+            </div>
+
+            <!-- Fair Test Variables Identification (Lesson Objective!) -->
+            <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-ocean-800">
+                  <i class="fa-solid fa-scale-balanced mr-1"></i> Fair Test Variables Check
+                </span>
+                <span class="text-xs font-bold text-ocean-700"><span id="var-score">0</span>/3</span>
+              </div>
+              <p class="text-xs text-slate-600 mb-2.5">Classify each variable in our Two-Glass Investigation:</p>
+
+              <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+                  <span class="font-bold text-slate-800">Temperature (Warm vs. Cool)</span>
+                  <select onchange="checkVariable(this, 'change')" class="rounded-lg border border-slate-300 px-2 py-1 font-bold text-slate-700 bg-slate-50">
+                    <option value="">Choose...</option>
+                    <option value="change">Variable We Change</option>
+                    <option value="same">Kept the Same</option>
+                    <option value="measure">Variable We Measure</option>
+                  </select>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+                  <span class="font-bold text-slate-800">100 ml Volume & Identical Glasses</span>
+                  <select onchange="checkVariable(this, 'same')" class="rounded-lg border border-slate-300 px-2 py-1 font-bold text-slate-700 bg-slate-50">
+                    <option value="">Choose...</option>
+                    <option value="change">Variable We Change</option>
+                    <option value="same">Kept the Same</option>
+                    <option value="measure">Variable We Measure</option>
+                  </select>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+                  <span class="font-bold text-slate-800">Water Level After 2 Days</span>
+                  <select onchange="checkVariable(this, 'measure')" class="rounded-lg border border-slate-300 px-2 py-1 font-bold text-slate-700 bg-slate-50">
+                    <option value="">Choose...</option>
+                    <option value="change">Variable We Change</option>
+                    <option value="same">Kept the Same</option>
+                    <option value="measure">Variable We Measure</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEXTBOOK CONTINUED QUESTIONS 1–4 (PAGE 73) -->
+      <div class="bg-white rounded-3xl border-2 border-purple-200 shadow-md overflow-hidden">
+        <div class="bg-gradient-to-r from-purple-800 to-indigo-800 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display font-bold text-lg">Think Like a Scientist 1: Continued Questions (Page 73)</h3>
+            <p class="text-xs text-purple-100">Analyze your two-glass results, particle explanation, and investigation improvement!</p>
+          </div>
+          <span class="text-xs font-bold bg-white/20 px-3 py-1.5 rounded-full">
+            Completed: <span id="p73-q-score">0</span> / 5
+          </span>
+        </div>
+
+        <div id="p73-questions-grid" class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="flex justify-between">
+        <button onclick="switchTab('mod2')" class="px-5 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Back
+        </button>
+        <button onclick="switchTab('mod4')" class="btn-lab bg-ocean-700 hover:bg-ocean-800 text-white font-display font-bold px-6 py-3.5 rounded-2xl flex items-center gap-2">
+          <span>Continue to Module 4: Interactive Water Cycle</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         MODULE 4: INTERACTIVE WATER CYCLE DIORAMA & MODEL BUILDER
+    ====================================================================== -->
+    <section id="mod4" class="module-panel space-y-6">
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-cyan-700 via-ocean-700 to-blue-800 rounded-3xl p-5 sm:p-6 text-white shadow-lg">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">
+          <i class="fa-solid fa-earth-asia text-sun-400"></i> Earth & Sky Systems • Page 71 Goals
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold">The Water Cycle: Earth's Giant Recycling System</h2>
+        <p class="text-cyan-100 text-sm sm:text-base mt-1">
+          Explore how <strong>evaporation</strong>, <strong>condensation</strong>, <strong>precipitation</strong>, and <strong>collection</strong> move water continuously between Earth's surface and the atmosphere!
+        </p>
+      </div>
+
+      <!-- INTERACTIVE EARTH-TO-SKY WATER CYCLE DIORAMA -->
+      <div class="bg-white rounded-3xl border-2 border-sky-100 shadow-md overflow-hidden">
+        <div class="p-4 bg-sky-50/80 border-b border-sky-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-900">Interactive Water Cycle Diorama</h3>
+            <p class="text-xs text-slate-600">Tap any stage badge on the scene or use the weather controls to drive the water cycle!</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="boostCycleStage('evaporation')" class="px-3 py-1.5 rounded-xl bg-sun-500 hover:bg-sun-600 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-sun mr-1"></i> Heat Sea (Evaporate)
+            </button>
+            <button onclick="boostCycleStage('condensation')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-cloud mr-1"></i> Cool High Sky (Condense)
+            </button>
+            <button onclick="boostCycleStage('precipitation')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-cloud-rain mr-1"></i> Trigger Rain (Precipitate)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Interactive SVG + Canvas Landscape -->
+          <div class="lg:col-span-8 relative bg-gradient-to-b from-sky-300 via-sky-200 to-sky-100 min-h-[360px] sm:min-h-[420px] overflow-hidden">
+            <canvas id="waterCycleCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Clickable Interactive Stage Hotspots -->
+            <button onclick="inspectCycleStage('evaporation')" class="absolute bottom-24 left-6 sm:left-12 bg-white/95 hover:bg-sun-500 hover:text-white text-ocean-900 border-2 border-sun-400 px-3 py-1.5 rounded-2xl text-xs font-extrabold shadow-lg transition flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sun-400 text-ocean-950 flex items-center justify-center text-[10px]">1</span>
+              Evaporation
+            </button>
+
+            <button onclick="inspectCycleStage('condensation')" class="absolute top-12 left-1/3 bg-white/95 hover:bg-sky-600 hover:text-white text-ocean-900 border-2 border-sky-400 px-3 py-1.5 rounded-2xl text-xs font-extrabold shadow-lg transition flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center text-[10px]">2</span>
+              Condensation
+            </button>
+
+            <button onclick="inspectCycleStage('precipitation')" class="absolute top-28 right-8 sm:right-16 bg-white/95 hover:bg-indigo-600 hover:text-white text-ocean-900 border-2 border-indigo-400 px-3 py-1.5 rounded-2xl text-xs font-extrabold shadow-lg transition flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center text-[10px]">3</span>
+              Precipitation
+            </button>
+
+            <button onclick="inspectCycleStage('collection')" class="absolute bottom-8 right-12 sm:right-24 bg-white/95 hover:bg-teal-600 hover:text-white text-ocean-900 border-2 border-teal-400 px-3 py-1.5 rounded-2xl text-xs font-extrabold shadow-lg transition flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-teal-500 text-white flex items-center justify-center text-[10px]">4</span>
+              Collection (Wadi & Sea)
+            </button>
+          </div>
+
+          <!-- Stage Inspector & Model Builder Panel -->
+          <div class="lg:col-span-4 p-5 bg-white border-t lg:border-t-0 lg:border-l border-sky-100 flex flex-col justify-between space-y-4">
+            <div id="cycle-inspector-box" class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="cycle-stage-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sun-400 text-ocean-950">
+                  Stage 1: Evaporation
+                </span>
+                <span class="text-xs font-bold text-slate-500">Explored: <span id="cycle-explored-count">1</span>/4</span>
+              </div>
+              <h4 id="cycle-stage-title" class="font-display font-bold text-lg text-slate-900">
+                Sun Heats the Sea & Rivers
+              </h4>
+              <p id="cycle-stage-desc" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                The Sun warms liquid water in oceans, seas, and wadis. Surface water particles gain heat energy and escape into the air as invisible <strong>water vapour</strong> (gas).
+              </p>
+            </div>
+
+            <!-- Interactive Water Cycle Model Builder ("make a model to show the water cycle") -->
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-800">
+                <i class="fa-solid fa-diagram-project mr-1"></i> Build Your Water Cycle Model
+              </div>
+              <p class="text-xs text-slate-600">Select the correct process for each arrow in the cycle:</p>
+
+              <div class="space-y-2 text-xs">
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">1. Liquid Sea Water + Sun Heat → Gas:</label>
+                  <select id="wc-model-1" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 bg-white font-semibold">
+                    <option value="">-- Choose process --</option>
+                    <option value="evaporation">Evaporation</option>
+                    <option value="condensation">Condensation</option>
+                    <option value="precipitation">Precipitation</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">2. Warm Water Vapour Cools High in Sky → Cloud Droplets:</label>
+                  <select id="wc-model-2" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 bg-white font-semibold">
+                    <option value="">-- Choose process --</option>
+                    <option value="evaporation">Evaporation</option>
+                    <option value="condensation">Condensation</option>
+                    <option value="precipitation">Precipitation</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">3. Heavy Water Droplets Fall from Clouds as Rain/Hail:</label>
+                  <select id="wc-model-3" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 bg-white font-semibold">
+                    <option value="">-- Choose process --</option>
+                    <option value="evaporation">Evaporation</option>
+                    <option value="condensation">Condensation</option>
+                    <option value="precipitation">Precipitation</option>
+                  </select>
+                </div>
+
+                <button onclick="verifyWaterCycleModel()" class="w-full btn-lab bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl mt-1">
+                  Verify Water Cycle Model (+45 XP)
+                </button>
+                <div id="wc-model-fb" class="hidden text-xs font-bold p-2 rounded-xl"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="flex justify-between">
+        <button onclick="switchTab('mod3')" class="px-5 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Back
+        </button>
+        <button onclick="switchTab('mod5')" class="btn-lab bg-ocean-700 hover:bg-ocean-800 text-white font-display font-bold px-6 py-3.5 rounded-2xl flex items-center gap-2">
+          <span>Continue to Module 5: Mastery Challenge</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         MODULE 5: 3-TIER MASTERY CHALLENGE & TRAFFIC-LIGHT SELF-ASSESSMENT
+    ====================================================================== -->
+    <section id="mod5" class="module-panel space-y-6">
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-ocean-950 via-ocean-800 to-teal-700 rounded-3xl p-5 sm:p-6 text-white shadow-lg">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-sun-400/20 text-sun-300 border border-sun-400/30 px-3 py-1 rounded-full mb-2">
+          <i class="fa-solid fa-trophy"></i> Cambridge & TIMSS Assessment
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold">3-Tier Mastery Challenge & Junior Scientist Certificate</h2>
+        <p class="text-sky-100 text-sm sm:text-base mt-1">
+          Demonstrate your mastery across Tier 1 (Recall), Tier 2 (Fair Test Application), and Tier 3 (TIMSS Particle Reasoning)!
+        </p>
+      </div>
+
+      <!-- 3-Tier Quiz Container -->
+      <div class="bg-white rounded-3xl border-2 border-sky-100 p-5 sm:p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="font-display font-bold text-xl text-slate-900">Lesson 3.3 Mastery Questions</h3>
+            <p class="text-xs text-slate-500">Complete all 6 questions across the 3 cognitive tiers (+25 XP each).</p>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full bg-sky-50 text-ocean-800 font-bold text-xs border border-sky-200">
+            Mastery Score: <span id="mastery-score">0</span> / 6
+          </span>
+        </div>
+
+        <div id="mastery-quiz-container" class="space-y-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- TRAFFIC-LIGHT SELF-ASSESSMENT & CERTIFICATE GENERATOR -->
+      <div class="bg-white rounded-3xl border-2 border-amber-200 p-5 sm:p-6 shadow-md">
+        <h3 class="font-display font-bold text-xl text-slate-900 mb-1">How am I doing?</h3>
+        <p class="text-sm text-slate-600 mb-4">
+          Reflect on your learning in Lesson 3.3 and enter your name to generate your Altakween Junior Scientist Certificate:
+        </p>
+
+        <!-- Student Name Input -->
+        <div class="max-w-md mb-4">
+          <label for="student-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+            Student Name (for Certificate):
+          </label>
+          <input type="text" id="student-name-input" placeholder="e.g., Mariam Al-Balushi / Omar Al-Harthi" class="w-full rounded-xl border-2 border-sky-200 px-3.5 py-2.5 text-sm font-semibold focus:border-ocean-600 focus:outline-none" />
+        </div>
+
+        <!-- Traffic Light Buttons -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <button onclick="selectReflection('green')" id="ref-green" class="ref-btn text-left p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 transition flex items-start gap-3.5">
+            <span class="w-8 h-8 rounded-lg bg-emerald-500 shrink-0 shadow-sm mt-0.5"></span>
+            <div>
+              <div class="font-display font-bold text-emerald-900 text-base">Green Light — I get it!</div>
+              <p class="text-xs text-emerald-800 mt-0.5">I can use the particle model to explain evaporation, condensation, and the water cycle.</p>
+            </div>
+          </button>
+
+          <button onclick="selectReflection('yellow')" id="ref-yellow" class="ref-btn text-left p-4 rounded-2xl border-2 border-amber-200 bg-amber-50/50 hover:bg-amber-50 transition flex items-start gap-3.5">
+            <span class="w-8 h-8 rounded-lg bg-amber-400 shrink-0 shadow-sm mt-0.5"></span>
+            <div>
+              <div class="font-display font-bold text-amber-900 text-base">Yellow Light — Almost there!</div>
+              <p class="text-xs text-amber-800 mt-0.5">I understand evaporation, and want a little more practice on condensation or fair testing.</p>
+            </div>
+          </button>
+
+          <button onclick="selectReflection('red')" id="ref-red" class="ref-btn text-left p-4 rounded-2xl border-2 border-rose-200 bg-rose-50/50 hover:bg-rose-50 transition flex items-start gap-3.5">
+            <span class="w-8 h-8 rounded-lg bg-rose-500 shrink-0 shadow-sm mt-0.5"></span>
+            <div>
+              <div class="font-display font-bold text-rose-900 text-base">Red Light — Need help!</div>
+              <p class="text-xs text-rose-800 mt-0.5">I need help from my teacher and would like to explore the Particle Lab again.</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Generated Junior Scientist Certificate -->
+        <div id="certificate-card" class="hidden rounded-3xl bg-gradient-to-br from-ocean-50 via-white to-amber-50 border-4 border-double border-ocean-700 p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 border-sky-200 pb-4 mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-ocean-800 text-sun-400 flex items-center justify-center text-3xl shadow-md">
+                <i class="fa-solid fa-award"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-widest text-ocean-700">Altakween Private Schools • مدارس التكوين الخاصة</div>
+                <h4 class="font-display font-bold text-xl sm:text-2xl text-slate-900">Junior Atmospheric Scientist Certificate</h4>
+              </div>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-sun-400 text-ocean-950 font-extrabold text-xs">
+              Unit 3.3 Certified
+            </span>
+          </div>
+
+          <div class="text-center py-3 space-y-2">
+            <p class="text-xs uppercase tracking-widest text-slate-500 font-bold">This certifies that</p>
+            <div id="cert-student-name" class="font-display font-bold text-2xl sm:text-3xl text-ocean-800 underline decoration-sun-400 decoration-4 underline-offset-4">
+              Altakween Young Scientist
+            </div>
+            <p id="cert-summary-text" class="text-sm text-slate-700 max-w-2xl mx-auto pt-2 leading-relaxed"></p>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-sky-200 flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-slate-600">
+            <span>Cambridge Primary Science • Lesson 3.3</span>
+            <span class="px-3 py-1 rounded-full bg-ocean-900 text-white">Final Score: <span id="cert-xp">0</span> / 600 XP</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- LEARNING GOALS MODAL ("We are going to..." from Page 71) -->
+  <div id="goals-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full border-2 border-ocean-600 shadow-2xl overflow-hidden animate-[panelEnter_0.25s_ease]">
+      <div class="bg-ocean-800 px-6 py-4 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-bullseye text-sun-400 text-xl"></i>
+          <h3 class="font-display font-bold text-xl">We are going to... (Page 71)</h3>
+        </div>
+        <button onclick="toggleGoalsModal(false)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-2.5 text-sm text-slate-700">
+        <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-ocean-600 mt-1"></i><span>Learn about and investigate <strong>evaporation</strong> and <strong>condensation</strong>.</span></div>
+        <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-ocean-600 mt-1"></i><span>Use the <strong>particle model</strong> to explain evaporation and condensation.</span></div>
+        <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-ocean-600 mt-1"></i><span>Use scientific knowledge to make a <strong>prediction</strong> and use results to say if predictions are correct.</span></div>
+        <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-ocean-600 mt-1"></i><span>Suggest a way to <strong>improve an investigation</strong> and identify <strong>variables</strong> in a fair test investigation.</span></div>
+        <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-ocean-600 mt-1"></i><span>Make a drawing of observations, learn about processes in the <strong>water cycle</strong>, and make a model to show the water cycle.</span></div>
+      </div>
+      <div class="px-6 py-4 bg-sky-50 flex justify-end">
+        <button onclick="toggleGoalsModal(false)" class="btn-lab bg-ocean-700 text-white font-bold px-5 py-2 rounded-xl text-sm">
+          Start Investigating!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-sky-100 py-4 px-6 text-center text-xs text-slate-500 mt-8">
+    <span class="font-bold text-ocean-800">Altakween Private Schools (مدارس التكوين الخاصة)</span> • Cambridge Primary Science • Lesson 3.3 Evaporation & Condensation Interactive Studio
+  </footer>
+
+  <!-- =======================================================================
+       JAVASCRIPT ENGINE: WEB AUDIO SFX, PARTICLE SIMULATIONS & LAB LOGIC
+  ======================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. STATE, XP SYSTEM & WEB AUDIO SOUND SYNTHESIZER
+    // -------------------------------------------------------------------------
+    const state = {
+      xp: 0,
+      awarded: new Set(),
+      soundEnabled: true,
+      fingerWet: false,
+      wetSpotMade: false,
+      breezeOn: false,
+      dryProgress: 0,
+      gsAnswered: {},
+      vocabMatched: {},
+      heatTemp: 25,
+      coldLid: false,
+      expStep: 0, // 0: start, 1: poured, 2: marked1, 3: predicted, 4: timelapse done, 5: marked2
+      prediction: null,
+      varsChecked: {},
+      p73Answered: {},
+      cycleExplored: new Set(['evaporation']),
+      cycleBoost: null,
+      masteryAnswered: {}
+    };
+
+    // Gentle Web Audio API chime & water drop synthesizer (no external audio URLs)
+    let audioCtx = null;
+    function playLabSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'drop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === 'xp') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now); // D5
+          osc.frequency.setValueAtTime(880, now + 0.09); // A5
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {
+        // Ignore audio context restrictions if blocked
+      }
+    }
+
+    function toggleSoundFX() {
+      state.soundEnabled = !state.soundEnabled;
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (state.soundEnabled) {
+        icon.className = 'fa-solid fa-volume-high text-ocean-600';
+        label.textContent = 'SFX On';
+        playLabSound('drop');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+        label.textContent = 'SFX Off';
+      }
+    }
+
+    function addXP(key, amount, msg) {
+      if (state.awarded.has(key)) return;
+      state.awarded.add(key);
+      state.xp = Math.min(600, state.xp + amount);
+      document.getElementById('xp-display').textContent = state.xp;
+
+      const rank = document.getElementById('rank-badge');
+      if (state.xp >= 480) rank.textContent = 'Atmosphere Master';
+      else if (state.xp >= 300) rank.textContent = 'Particle Scientist';
+      else if (state.xp >= 150) rank.textContent = 'Lab Explorer';
+
+      playLabSound('xp');
+      showToast(`+${amount} XP — ${msg}`, 'xp');
+    }
+
+    function showToast(text, type = 'info') {
+      const area = document.getElementById('toast-area');
+      const el = document.createElement('div');
+      const style = type === 'xp'
+        ? 'bg-ocean-950 text-white border-sun-400'
+        : type === 'error'
+          ? 'bg-rose-600 text-white border-rose-300'
+          : 'bg-ocean-700 text-white border-sky-300';
+
+      el.className = `${style} border-2 rounded-2xl px-4 py-3 shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+      el.innerHTML = `<i class="fa-solid ${type === 'xp' ? 'fa-star text-sun-400' : 'fa-circle-info'}"></i><span>${text}</span>`;
+      area.appendChild(el);
+
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function toggleGoalsModal(show) {
+      document.getElementById('goals-modal').classList.toggle('hidden', !show);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-ocean-700', 'text-white', 'shadow-sm');
+        btn.classList.add('bg-sky-50', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById('tab-' + tabId);
+      activeBtn.classList.remove('bg-sky-50', 'text-slate-700');
+      activeBtn.classList.add('bg-ocean-700', 'text-white', 'shadow-sm');
+
+      if (tabId === 'mod1') resizeWetSpotCanvas();
+      if (tabId === 'mod2') resizeEvapCanvas();
+      if (tabId === 'mod4') resizeCycleCanvas();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. MODULE 1: WET SPOT PAPER TOWEL SIMULATOR & VOCABULARY
+    // -------------------------------------------------------------------------
+    const wsCanvas = document.getElementById('wetSpotCanvas');
+    const wsCtx = wsCanvas.getContext('2d');
+    let wsVapourParticles = [];
+
+    function resizeWetSpotCanvas() {
+      if (!wsCanvas || !wsCanvas.parentElement) return;
+      const rect = wsCanvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        wsCanvas.width = rect.width;
+        wsCanvas.height = rect.height;
+      }
+    }
+
+    function dipFingerInWater() {
+      state.fingerWet = true;
+      playLabSound('drop');
+      document.getElementById('finger-badge').classList.remove('hidden');
+      const ripple = document.getElementById('water-ripple');
+      ripple.setAttribute('opacity', '1');
+      setTimeout(() => ripple.setAttribute('opacity', '0'), 600);
+
+      document.getElementById('wetspot-status-pill').textContent = 'Step 2: Now tap the Paper Towel to make a wet spot!';
+      showToast('Your finger is wet! Tap the paper towel.', 'info');
+    }
+
+    function touchPaperTowel() {
+      if (!state.fingerWet) {
+        playLabSound('error');
+        showToast('Dip your finger in the glass of water first!', 'error');
+        return;
+      }
+      state.wetSpotMade = true;
+      state.dryProgress = 0;
+      playLabSound('drop');
+
+      const slider = document.getElementById('wetspot-slider');
+      slider.disabled = false;
+      slider.value = 0;
+
+      updateWetSpotDrying(0);
+      document.getElementById('wetspot-status-pill').textContent = 'Step 3: Drag the Time-Lapse slider or add a Warm Breeze!';
+      addXP('wetspot_created', 20, 'Made a wet spot on the paper towel!');
+    }
+
+    function toggleWarmBreeze() {
+      if (!state.wetSpotMade) {
+        showToast('Make a wet spot on the paper towel first!', 'info');
+        return;
+      }
+      state.breezeOn = !state.breezeOn;
+      const btn = document.getElementById('breeze-btn');
+      const txt = document.getElementById('breeze-btn-text');
+      if (state.breezeOn) {
+        btn.classList.remove('bg-sun-500');
+        btn.classList.add('bg-ocean-600');
+        txt.textContent = 'Warm Breeze Active!';
+        // Automatically advance drying smoothly
+        const interval = setInterval(() => {
+          if (!state.breezeOn || state.dryProgress >= 100) {
+            clearInterval(interval);
+            return;
+          }
+          const nextVal = Math.min(100, Number(state.dryProgress) + 4);
+          document.getElementById('wetspot-slider').value = nextVal;
+          updateWetSpotDrying(nextVal);
+        }, 140);
+      } else {
+        btn.classList.add('bg-sun-500');
+        btn.classList.remove('bg-ocean-600');
+        txt.textContent = 'Add Warm Breeze / Fan';
+      }
+    }
+
+    function updateWetSpotDrying(val) {
+      state.dryProgress = Number(val);
+      const remaining = Math.max(0, 1 - state.dryProgress / 100);
+
+      const spot = document.getElementById('paper-wet-spot');
+      const core = document.getElementById('paper-wet-core');
+      spot.setAttribute('rx', (46 * remaining).toFixed(1));
+      spot.setAttribute('ry', (32 * remaining).toFixed(1));
+      core.setAttribute('rx', (28 * remaining).toFixed(1));
+      core.setAttribute('ry', (19 * remaining).toFixed(1));
+
+      const mins = Math.round((state.dryProgress / 100) * 10);
+      const label = document.getElementById('wetspot-time-label');
+      if (state.dryProgress >= 100) {
+        label.textContent = `${mins} mins — Paper is completely DRY!`;
+        document.getElementById('wetspot-status-pill').textContent = 'Observation Complete: Water evaporated into the air!';
+        addXP('wetspot_dried', 30, 'Observed water evaporating from the paper towel!');
+      } else {
+        label.textContent = `${mins} mins (${Math.round(remaining * 100)}% wet)`;
+      }
+
+      // Spawn escaping microscopic water vapour particles when drying
+      if (remaining > 0.05 && wsCanvas.width > 0) {
+        const spawnCount = state.breezeOn ? 4 : 2;
+        for (let i = 0; i < spawnCount; i++) {
+          wsVapourParticles.push({
+            x: wsCanvas.width * 0.68 + (Math.random() - 0.5) * 70 * remaining,
+            y: wsCanvas.height * 0.52 + (Math.random() - 0.5) * 35 * remaining,
+            vx: state.breezeOn ? 1.4 + Math.random() : (Math.random() - 0.5) * 0.6,
+            vy: -1.1 - Math.random() * 1.2,
+            alpha: 0.95
+          });
+        }
+      }
+    }
+
+    function animateWetSpotVapour() {
+      if (wsCanvas.width > 0) {
+        wsCtx.clearRect(0, 0, wsCanvas.width, wsCanvas.height);
+
+        // Draw breeze wind streaks if breeze is active
+        if (state.breezeOn && state.wetSpotMade) {
+          wsCtx.strokeStyle = 'rgba(14, 165, 233, 0.25)';
+          wsCtx.lineWidth = 2;
+          const shift = (performance.now() * 0.15) % 60;
+          for (let row = 0; row < 3; row++) {
+            const y = wsCanvas.height * (0.3 + row * 0.18);
+            wsCtx.beginPath();
+            wsCtx.moveTo(wsCanvas.width * 0.45 + shift, y);
+            wsCtx.lineTo(wsCanvas.width * 0.85 + shift, y);
+            wsCtx.stroke();
+          }
+        }
+
+        for (let i = wsVapourParticles.length - 1; i >= 0; i--) {
+          const p = wsVapourParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.015;
+          if (p.alpha <= 0) {
+            wsVapourParticles.splice(i, 1);
+            continue;
+          }
+          wsCtx.beginPath();
+          wsCtx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          wsCtx.fillStyle = `rgba(2, 132, 199, ${p.alpha})`;
+          wsCtx.fill();
+        }
+      }
+      requestAnimationFrame(animateWetSpotVapour);
+    }
+
+    // Getting Started 4 Textbook Questions (Page 71)
+    const gsQuestionsData = [
+      {
+        id: 'gs1',
+        q: '1. Is the paper wet or dry after leaving it for a few minutes?',
+        options: ['It becomes dry.', 'It stays soaking wet forever.'],
+        correct: 0,
+        fb: 'Correct! After a few minutes, the wet spot disappears and the paper feels dry.'
+      },
+      {
+        id: 'gs2',
+        q: '2. What did you do to help get rid of the water spot faster?',
+        options: ['Waved it in warm air / blew warm breeze on it.', 'Put it inside a sealed plastic bag.'],
+        correct: 0,
+        fb: 'Yes! Warmth and moving air (breeze/fan) help the water spot dry much faster.'
+      },
+      {
+        id: 'gs3',
+        q: '3. If the water is not on the paper, where did the water go?',
+        options: ['It evaporated into the surrounding air as water vapour.', 'It vanished into nothing.'],
+        correct: 0,
+        fb: 'Spot on! The liquid water changed into an invisible gas called water vapour in the air.'
+      },
+      {
+        id: 'gs4',
+        q: '4. How can what you observed be helpful to people?',
+        options: [
+          'Drying wet laundry on a clothesline, drying hair, or drying wet floors.',
+          'Keeping ice cream frozen in the sun.'
+        ],
+        correct: 0,
+        fb: 'Great real-world connection! People use evaporation every day to dry clothes, dishes, and hair.'
+      }
+    ];
+
+    function renderGettingStartedQuestions() {
+      const container = document.getElementById('getting-started-questions');
+      container.innerHTML = gsQuestionsData.map(item => `
+        <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <p class="text-xs font-bold text-slate-900 mb-2">${item.q}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${item.options.map((opt, idx) => `
+              <button onclick="answerGS('${item.id}', ${idx}, this)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-ocean-500 text-[11px] font-semibold text-left transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="gs-fb-${item.id}" class="hidden mt-2 text-[11px] font-bold px-2.5 py-1.5 rounded-xl"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerGS(id, idx, btn) {
+      const item = gsQuestionsData.find(q => q.id === id);
+      const fb = document.getElementById('gs-fb-' + id);
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+      if (idx === item.correct) {
+        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        fb.classList.add('bg-emerald-100', 'text-emerald-800');
+        fb.innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> ${item.fb}`;
+        if (!state.gsAnswered[id]) {
+          state.gsAnswered[id] = true;
+          addXP('gs_' + id, 15, 'Answered Getting Started Question!');
+        }
+      } else {
+        fb.classList.add('bg-rose-100', 'text-rose-800');
+        fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Try the other choice!`;
+      }
+      document.getElementById('gs-score').textContent = Object.keys(state.gsAnswered).length;
+    }
+
+    // 6 Vocabulary Words Bank (Page 71)
+    const vocabList = [
+      {
+        word: 'evaporate',
+        icon: 'fa-arrow-up-from-water-pump',
+        color: 'amber',
+        def: 'When particles on the surface of a liquid gain heat energy and change into a gas.',
+        particle: 'Liquid particles speed up and escape into the air.'
+      },
+      {
+        word: 'evaporation',
+        icon: 'fa-sun',
+        color: 'orange',
+        def: 'The process where a liquid changes into a gas (water vapour) when warmed.',
+        particle: 'liquid + heat → gas'
+      },
+      {
+        word: 'condensation',
+        icon: 'fa-droplet',
+        color: 'sky',
+        def: 'The process where a gas cools down and changes back into liquid droplets.',
+        particle: 'gas − heat → liquid'
+      },
+      {
+        word: 'reverse',
+        icon: 'fa-arrows-rotate',
+        color: 'indigo',
+        def: 'Going in the opposite direction. Condensation is the reverse of evaporation.',
+        particle: 'Liquid → Gas ↔ Gas → Liquid'
+      },
+      {
+        word: 'precipitation',
+        icon: 'fa-cloud-rain',
+        color: 'blue',
+        def: 'Water falling from clouds to Earth as rain, snow, sleet, or hail.',
+        particle: 'Heavy liquid droplets fall due to gravity.'
+      },
+      {
+        word: 'water cycle',
+        icon: 'fa-earth-asia',
+        color: 'teal',
+        def: 'The continuous movement of water between Earth’s surface and the air through evaporation, condensation, and precipitation.',
+        particle: 'Nature’s endless water recycling loop!'
+      }
+    ];
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      } else {
+        showToast('Speech audio is not supported in this browser.', 'info');
+      }
+    }
+
+    function renderVocabBank() {
+      const grid = document.getElementById('vocab-grid');
+      grid.innerHTML = vocabList.map(v => `
+        <div class="p-4 rounded-2xl border-2 border-sky-100 bg-sky-50/40 hover:border-ocean-400 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-display font-bold text-lg text-ocean-900">${v.word}</span>
+              <button onclick="speakText('${v.word}. ${v.def}')" class="w-8 h-8 rounded-full bg-white border border-sky-200 hover:bg-ocean-600 hover:text-white text-ocean-700 flex items-center justify-center transition" title="Listen">
+                <i class="fa-solid fa-volume-high text-xs"></i>
+              </button>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed mb-2">${v.def}</p>
+          </div>
+          <div class="text-[11px] font-bold text-ocean-800 bg-white px-2.5 py-1.5 rounded-xl border border-sky-100">
+            <i class="fa-solid fa-atom text-sun-500 mr-1"></i> ${v.particle}
+          </div>
+        </div>
+      `).join('');
+
+      const miniQuiz = [
+        { id: 'vm1', clue: 'Gas cools down and turns back into liquid droplets:', answer: 'condensation', opts: ['evaporation', 'condensation', 'precipitation'] },
+        { id: 'vm2', clue: 'Going in the opposite direction:', answer: 'reverse', opts: ['reverse', 'water cycle', 'evaporate'] },
+        { id: 'vm3', clue: 'Water falling from clouds as rain or hail:', answer: 'precipitation', opts: ['condensation', 'evaporate', 'precipitation'] }
+      ];
+
+      document.getElementById('vocab-mini-quiz').innerHTML = miniQuiz.map(m => `
+        <div class="bg-white p-3 rounded-xl border border-sky-200">
+          <p class="text-xs font-semibold text-slate-800 mb-2">${m.clue}</p>
+          <select onchange="checkVocabMatch('${m.id}', '${m.answer}', this)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-slate-50">
+            <option value="">-- Select keyword --</option>
+            ${m.opts.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+    }
+
+    function checkVocabMatch(id, correctWord, sel) {
+      if (sel.value === correctWord) {
+        sel.classList.remove('border-rose-400', 'bg-rose-50');
+        sel.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+        if (!state.vocabMatched[id]) {
+          state.vocabMatched[id] = true;
+          addXP('vm_' + id, 15, `Matched keyword: ${correctWord}!`);
+        }
+      } else if (sel.value !== '') {
+        sel.classList.add('border-rose-400', 'bg-rose-50');
+        playLabSound('error');
+      }
+      document.getElementById('vocab-match-count').textContent = Object.keys(state.vocabMatched).length;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. MODULE 2: RED BOWL EVAPORATION & CONDENSATION PARTICLE SIMULATOR
+    // -------------------------------------------------------------------------
+    const evCanvas = document.getElementById('evapParticleCanvas');
+    const evCtx = evCanvas.getContext('2d');
+    let bowlParticles = [];
+    let condensedDroplets = [];
+
+    function resizeEvapCanvas() {
+      const wrapper = document.getElementById('p2-canvas-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        evCanvas.width = rect.width;
+        evCanvas.height = rect.height;
+        initBowlParticles();
+      }
+    }
+
+    function initBowlParticles() {
+      bowlParticles = [];
+      condensedDroplets = [];
+      const w = evCanvas.width;
+      const h = evCanvas.height;
+      const count = 58;
+
+      for (let i = 0; i < count; i++) {
+        bowlParticles.push({
+          x: w * 0.3 + Math.random() * w * 0.4,
+          y: h * 0.62 + Math.random() * h * 0.16,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 1.5,
+          isGas: i < 8 // Start with a few vapour particles escaping above the bowl
+        });
+        if (bowlParticles[i].isGas) {
+          bowlParticles[i].y = h * 0.25 + Math.random() * h * 0.28;
+          bowlParticles[i].vy = -0.8 - Math.random() * 0.8;
+        }
+      }
+    }
+
+    function updateHeatEnergy(val) {
+      state.heatTemp = Number(val);
+      const badge = document.getElementById('temp-badge');
+      const levelText = document.getElementById('heat-level-text');
+      const expText = document.getElementById('particle-exp-text');
+
+      if (state.heatTemp <= 16) {
+        badge.innerHTML = `<i class="fa-solid fa-temperature-low mr-1"></i> Water Temp: ${state.heatTemp}°C (Cool)`;
+        levelText.textContent = `Cool (${state.heatTemp}°C)`;
+        expText.innerHTML = `At <strong>${state.heatTemp}°C</strong>, water particles have less heat energy. They move slower and stay close together inside the liquid, so very few particles escape.`;
+      } else if (state.heatTemp <= 32) {
+        badge.innerHTML = `<i class="fa-solid fa-temperature-half mr-1"></i> Water Temp: ${state.heatTemp}°C (Room Temp)`;
+        levelText.textContent = `Warm (${state.heatTemp}°C)`;
+        expText.innerHTML = `At <strong>${state.heatTemp}°C</strong>, some surface particles gain enough heat energy to move faster and escape into the surrounding air as <strong>water vapour</strong>.`;
+      } else {
+        badge.innerHTML = `<i class="fa-solid fa-sun mr-1"></i> Water Temp: ${state.heatTemp}°C (Hot Sun!)`;
+        levelText.textContent = `Hot (${state.heatTemp}°C)`;
+        expText.innerHTML = `At <strong>${state.heatTemp}°C</strong>, particles gain lots of heat energy! They move rapidly and spread far apart, causing rapid <strong>evaporation</strong> (liquid + heat → gas).`;
+        addXP('heat_40', 25, 'Heated water particles to accelerate evaporation!');
+      }
+      updateStateEquationBar();
+    }
+
+    function toggleColdLid() {
+      state.coldLid = !state.coldLid;
+      const btn = document.getElementById('cold-lid-btn');
+      const lidBadge = document.getElementById('lid-badge');
+      const expText = document.getElementById('particle-exp-text');
+
+      if (state.coldLid) {
+        btn.classList.remove('bg-white', 'text-ocean-700');
+        btn.classList.add('bg-cyan-600', 'text-white');
+        btn.textContent = 'Remove Cold Lid';
+        lidBadge.classList.remove('hidden');
+        expText.innerHTML = `<strong>Condensation in action!</strong> Rising water vapour particles hit the 5°C cold lid, lose heat energy, slow down, and move closer together to form liquid water droplets!`;
+        addXP('cold_lid_on', 30, 'Observed condensation on the cold lid!');
+      } else {
+        btn.classList.add('bg-white', 'text-ocean-700');
+        btn.classList.remove('bg-cyan-600', 'text-white');
+        btn.textContent = 'Place Cold Lid';
+        lidBadge.classList.add('hidden');
+        condensedDroplets = [];
+      }
+      updateStateEquationBar();
+    }
+
+    function updateStateEquationBar() {
+      const op = document.getElementById('eq-operator');
+      const prod = document.getElementById('eq-product');
+      if (state.coldLid) {
+        op.textContent = '− heat (cools on lid)';
+        prod.textContent = 'condenses back to liquid droplets!';
+      } else {
+        op.textContent = `+ heat (${state.heatTemp}°C)`;
+        prod.textContent = 'gas (water vapour)';
+      }
+    }
+
+    function animateEvapCanvas() {
+      const w = evCanvas.width;
+      const h = evCanvas.height;
+      if (w > 0 && h > 0) {
+        evCtx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const surfaceY = h * 0.62;
+        const bowlBottomY = h * 0.88;
+        const speedFactor = 0.4 + (state.heatTemp / 25);
+
+        // 1. Draw Red Bowl (Matching Textbook Page 72 Illustration!)
+        // Back rim & water surface ellipse
+        evCtx.fillStyle = '#7dd3fc';
+        evCtx.beginPath();
+        evCtx.ellipse(cx, surfaceY, w * 0.28, 22, 0, 0, Math.PI * 2);
+        evCtx.fill();
+
+        // Bowl exterior red shell
+        const bowlGrad = evCtx.createLinearGradient(cx - w * 0.28, surfaceY, cx + w * 0.28, bowlBottomY);
+        bowlGrad.addColorStop(0, '#f43f5e');
+        bowlGrad.addColorStop(0.5, '#e11d48');
+        bowlGrad.addColorStop(1, '#9f1239');
+        evCtx.fillStyle = bowlGrad;
+        evCtx.beginPath();
+        evCtx.moveTo(cx - w * 0.28, surfaceY);
+        evCtx.bezierCurveTo(cx - w * 0.26, bowlBottomY + 12, cx + w * 0.26, bowlBottomY + 12, cx + w * 0.28, surfaceY);
+        evCtx.ellipse(cx, surfaceY, w * 0.28, 22, 0, 0, Math.PI, false);
+        evCtx.fill();
+
+        // Bowl inner rim highlight
+        evCtx.strokeStyle = '#fda4af';
+        evCtx.lineWidth = 3;
+        evCtx.beginPath();
+        evCtx.ellipse(cx, surfaceY, w * 0.28, 22, 0, 0, Math.PI * 2);
+        evCtx.stroke();
+
+        // 2. Draw Cold Lid / Mirror at Top if Active
+        const lidY = 42;
+        if (state.coldLid) {
+          evCtx.fillStyle = '#bae6fd';
+          evCtx.strokeStyle = '#38bdf8';
+          evCtx.lineWidth = 3;
+          evCtx.beginPath();
+          evCtx.roundRect(cx - w * 0.34, lidY - 12, w * 0.68, 16, 8);
+          evCtx.fill();
+          evCtx.stroke();
+
+          // Render condensed liquid droplets clinging under the cold lid
+          condensedDroplets.forEach(d => {
+            evCtx.fillStyle = '#0284c7';
+            evCtx.beginPath();
+            evCtx.arc(d.x, lidY + 8, d.r, 0, Math.PI * 2);
+            evCtx.fill();
+          });
+        }
+
+        // 3. Update & Render Water Particles (Liquid in bowl + Escaping Gas Vapour with motion arrows!)
+        let gasCount = 0;
+        const escapeChance = (state.heatTemp - 8) * 0.00055;
+
+        bowlParticles.forEach(p => {
+          if (!p.isGas) {
+            // Liquid particle inside water surface
+            p.x += p.vx * speedFactor;
+            p.y += p.vy * speedFactor * 0.6;
+
+            const halfW = w * 0.24;
+            if (p.x < cx - halfW) { p.x = cx - halfW; p.vx *= -1; }
+            if (p.x > cx + halfW) { p.x = cx + halfW; p.vx *= -1; }
+            if (p.y < surfaceY - 10) {
+              // Check if particle gains enough heat energy to evaporate!
+              if (Math.random() < escapeChance) {
+                p.isGas = true;
+                p.vy = -1.1 - (state.heatTemp / 35);
+                p.vx = (Math.random() - 0.5) * 1.4;
+              } else {
+                p.y = surfaceY - 10;
+                p.vy *= -1;
+              }
+            }
+            if (p.y > surfaceY + 14) { p.y = surfaceY + 14; p.vy *= -1; }
+          } else {
+            gasCount++;
+            p.x += p.vx * (0.6 + speedFactor * 0.4);
+            p.y += p.vy * (0.6 + speedFactor * 0.4);
+
+            // Bounce gently off side walls
+            if (p.x < 25 || p.x > w - 25) p.vx *= -1;
+
+            // If Cold Lid is active and gas particle hits lid -> CONDENSE!
+            if (state.coldLid && p.y <= lidY + 12 && Math.abs(p.x - cx) < w * 0.34) {
+              if (condensedDroplets.length < 28) {
+                condensedDroplets.push({ x: p.x, r: 3.5 + Math.random() * 2.5 });
+              }
+              // Recycle particle back into liquid pool (representing dripping back down)
+              p.isGas = false;
+              p.x = cx + (Math.random() - 0.5) * w * 0.35;
+              p.y = surfaceY + 4;
+              p.vy = (Math.random() - 0.5) * 1.2;
+            } else if (p.y < 14) {
+              // Escaped high into air; recycle smoothly at surface to keep continuous simulation
+              p.isGas = false;
+              p.x = cx + (Math.random() - 0.5) * w * 0.4;
+              p.y = surfaceY + 5;
+            }
+          }
+
+          // Draw particle circle + Textbook velocity arrow!
+          evCtx.beginPath();
+          evCtx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          evCtx.fillStyle = p.isGas ? '#ffffff' : '#e0f2fe';
+          evCtx.fill();
+          evCtx.strokeStyle = p.isGas ? '#38bdf8' : '#0369a1';
+          evCtx.lineWidth = 1.5;
+          evCtx.stroke();
+
+          // Velocity arrow matching Page 72 diagram
+          const arrowLen = p.isGas ? 14 : 9;
+          const angle = Math.atan2(p.vy, p.vx);
+          const ax = p.x + Math.cos(angle) * arrowLen;
+          const ay = p.y + Math.sin(angle) * arrowLen;
+          evCtx.strokeStyle = p.isGas ? '#fbbf24' : '#0f172a';
+          evCtx.lineWidth = 1.4;
+          evCtx.beginPath();
+          evCtx.moveTo(p.x, p.y);
+          evCtx.lineTo(ax, ay);
+          evCtx.stroke();
+        });
+
+        document.getElementById('vapour-counter').textContent = gasCount;
+      }
+      requestAnimationFrame(animateEvapCanvas);
+    }
+
+    function checkMod2Concept(btn, isCorrect) {
+      const fb = document.getElementById('mod2-concept-fb');
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+      if (isCorrect) {
+        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        fb.classList.add('bg-emerald-100', 'text-emerald-800');
+        fb.innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> Spot on! Losing heat energy slows gas particles down so they come closer together as liquid droplets.`;
+        addXP('mod2_concept', 25, 'Mastered Particle Condensation Concept!');
+      } else {
+        fb.classList.add('bg-rose-100', 'text-rose-800');
+        fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Not quite! Cooling removes heat energy and turns gas back into a liquid.`;
+        playLabSound('error');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. MODULE 3: THINK LIKE A SCIENTIST 1 (TWO-GLASS INVESTIGATION, PP. 72-73)
+    // -------------------------------------------------------------------------
+    function setGlassWaterHeight(glassId, ml) {
+      // 100 ml = 108px height (from y=174 up to y=66)
+      const h = (ml / 100) * 108;
+      const y = 174 - h;
+      const rect = document.getElementById(glassId + '-water');
+      rect.setAttribute('y', y.toFixed(1));
+      rect.setAttribute('height', h.toFixed(1));
+      document.getElementById(glassId + '-vol-label').textContent = `${Math.round(ml)} ml`;
+    }
+
+    function pour100mlBoth() {
+      playLabSound('drop');
+      setGlassWaterHeight('glassA', 100);
+      setGlassWaterHeight('glassB', 100);
+      state.expStep = 1;
+
+      document.getElementById('exp-step-num').textContent = '2';
+      document.getElementById('exp-step-title').textContent = 'Step 2: Mark the 100 ml Start Water Level with the Permanent Marker';
+
+      const b1 = document.getElementById('btn-exp-mark1');
+      b1.disabled = false;
+      b1.classList.remove('opacity-50');
+      addXP('exp_pour100', 15, 'Measured 100 ml into both identical glasses!');
+    }
+
+    function markStartLevel() {
+      ['glassA', 'glassB'].forEach(g => {
+        document.getElementById(g + '-mark-start').setAttribute('opacity', '1');
+        document.getElementById(g + '-mark-start-txt').setAttribute('opacity', '1');
+      });
+      state.expStep = 2;
+      document.getElementById('exp-step-num').textContent = '3';
+      document.getElementById('exp-step-title').textContent = 'Step 3: Make Your Prediction on the Right, Then Run the 2-Day Time-Lapse!';
+
+      const bTime = document.getElementById('btn-exp-timelapse');
+      bTime.disabled = false;
+      bTime.classList.remove('opacity-50');
+      showToast('Start lines marked at 100 ml! Make your prediction, then click "Leave for 2 Days".', 'info');
+    }
+
+    function makePrediction(choice) {
+      state.prediction = choice;
+      const fb = document.getElementById('prediction-feedback');
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-amber-100', 'text-amber-900');
+
+      if (choice === 'A') {
+        fb.classList.add('bg-emerald-100', 'text-emerald-800');
+        fb.innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> Strong scientific prediction! Extra heat in the warm place gives surface water particles more energy to evaporate faster.`;
+        addXP('exp_predict', 25, 'Made a scientifically reasoned prediction!');
+      } else {
+        fb.classList.add('bg-amber-100', 'text-amber-900');
+        fb.innerHTML = `<i class="fa-solid fa-flask mr-1"></i> Prediction recorded! Now click "Leave for 2 Days" to test if your prediction matches the evidence.`;
+      }
+    }
+
+    function runTwoDayTimelapse() {
+      if (!state.prediction) {
+        showToast('Tip: Choose a prediction on the right first so you can compare it with your results!', 'info');
+      }
+      document.getElementById('glassA-vapour').setAttribute('opacity', '1');
+      document.getElementById('glassB-vapour').setAttribute('opacity', '1');
+
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += 0.04;
+        const p = Math.min(1, progress);
+        // Glass A drops from 100 ml to 62 ml; Glass B drops from 100 ml to 91 ml
+        setGlassWaterHeight('glassA', 100 - 38 * p);
+        setGlassWaterHeight('glassB', 100 - 9 * p);
+
+        if (p >= 1) {
+          clearInterval(timer);
+          state.expStep = 4;
+          document.getElementById('exp-step-num').textContent = '5';
+          document.getElementById('exp-step-title').textContent = 'Step 5: Click "Mark Day 2 Level" to Record Final Water Levels!';
+          const bMark2 = document.getElementById('btn-exp-mark2');
+          bMark2.disabled = false;
+          bMark2.classList.remove('opacity-50');
+          addXP('exp_timelapse', 25, 'Completed the 2-Day Evaporation Investigation!');
+        }
+      }, 65);
+    }
+
+    function markDay2Level() {
+      ['glassA', 'glassB'].forEach(g => {
+        document.getElementById(g + '-mark-end').setAttribute('opacity', '1');
+        document.getElementById(g + '-mark-end-txt').setAttribute('opacity', '1');
+      });
+      addXP('exp_mark2', 20, 'Marked final Day 2 water levels on both glasses!');
+    }
+
+    function resetTwoGlassExp() {
+      state.expStep = 0;
+      setGlassWaterHeight('glassA', 0);
+      setGlassWaterHeight('glassB', 0);
+      ['glassA', 'glassB'].forEach(g => {
+        document.getElementById(g + '-mark-start').setAttribute('opacity', '0');
+        document.getElementById(g + '-mark-start-txt').setAttribute('opacity', '0');
+        document.getElementById(g + '-mark-end').setAttribute('opacity', '0');
+        document.getElementById(g + '-mark-end-txt').setAttribute('opacity', '0');
+        document.getElementById(g + '-vapour').setAttribute('opacity', '0');
+      });
+      ['btn-exp-mark1', 'btn-exp-timelapse', 'btn-exp-mark2'].forEach(id => {
+        const b = document.getElementById(id);
+        b.disabled = true;
+        b.classList.add('opacity-50');
+      });
+      document.getElementById('exp-step-num').textContent = '1';
+      document.getElementById('exp-step-title').textContent = 'Step 1: Measure 100 ml into Both Glasses & Mark Start Level';
+    }
+
+    function checkVariable(sel, expected) {
+      if (sel.value === expected) {
+        sel.classList.remove('border-rose-400', 'bg-rose-50');
+        sel.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+        if (!state.varsChecked[expected]) {
+          state.varsChecked[expected] = true;
+          addXP('var_' + expected, 15, 'Correctly identified Fair Test variable!');
+        }
+      } else if (sel.value !== '') {
+        sel.classList.add('border-rose-400', 'bg-rose-50');
+        playLabSound('error');
+      }
+      document.getElementById('var-score').textContent = Object.keys(state.varsChecked).length;
+    }
+
+    // Textbook Continued Questions 1–4 (Page 73)
+    const p73Questions = [
+      {
+        id: 'p73_1',
+        q: '1. Was the water level in the two glasses the same after two days?',
+        opts: ['No, the water levels were different.', 'Yes, both glasses stayed at 100 ml.'],
+        correct: 0,
+        fb: 'Correct! Glass A dropped much lower (~62 ml) than Glass B (~91 ml).'
+      },
+      {
+        id: 'p73_2a',
+        q: '2a. Which glass had the most water and which had the least after two days?',
+        opts: [
+          'Glass B (cool place) had the most water; Glass A (warm place) had the least water.',
+          'Glass A (warm place) had the most water.'
+        ],
+        correct: 0,
+        fb: 'Spot on! More water evaporated from the warm glass, leaving the least water behind.'
+      },
+      {
+        id: 'p73_2b',
+        q: '2b. Use the particle model to explain your observations.',
+        opts: [
+          'In the warm place, water particles gained more heat energy, moved faster, and escaped into the air as water vapour more quickly.',
+          'The warm glass leaked through the bottom.'
+        ],
+        correct: 0,
+        fb: 'Brilliant particle explanation! More heat energy = faster particle movement and faster evaporation.'
+      },
+      {
+        id: 'p73_3',
+        q: '3. Suggest a way to improve the investigation to find out exact ml evaporated.',
+        opts: [
+          'Pour the remaining water back into a measuring cylinder after 2 days and subtract from 100 ml.',
+          'Guess with your eyes without measuring.'
+        ],
+        correct: 0,
+        fb: 'Yes! Using a measuring cylinder gives exact numerical measurements in milliliters (ml).'
+      },
+      {
+        id: 'p73_4',
+        q: '4. Why does washing dry quicker on a hot day?',
+        opts: [
+          'Higher heat energy makes water particles in the wet clothes move faster and evaporate into water vapour quicker.',
+          'Because clothes shrink on hot days.'
+        ],
+        correct: 0,
+        fb: 'Exactly! Heat energy from a hot day speeds up evaporation from wet laundry.'
+      }
+    ];
+
+    function renderP73Questions() {
+      const grid = document.getElementById('p73-questions-grid');
+      grid.innerHTML = p73Questions.map(item => `
+        <div class="p-4 rounded-2xl border border-purple-100 bg-purple-50/30 flex flex-col justify-between">
+          <div>
+            <p class="font-bold text-xs sm:text-sm text-slate-900 mb-2.5">${item.q}</p>
+            <div class="space-y-1.5">
+              ${item.opts.map((opt, idx) => `
+                <button onclick="answerP73('${item.id}', ${idx}, this)" class="w-full text-left px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-purple-400 text-xs font-medium transition">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div id="p73-fb-${item.id}" class="hidden mt-2.5 text-xs font-bold px-3 py-2 rounded-xl"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerP73(id, idx, btn) {
+      const item = p73Questions.find(q => q.id === id);
+      const fb = document.getElementById('p73-fb-' + id);
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+      if (idx === item.correct) {
+        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        fb.classList.add('bg-emerald-100', 'text-emerald-800');
+        fb.innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> ${item.fb}`;
+        if (!state.p73Answered[id]) {
+          state.p73Answered[id] = true;
+          addXP('p73_' + id, 15, 'Completed Page 73 Inquiry Question!');
+        }
+      } else {
+        fb.classList.add('bg-rose-100', 'text-rose-800');
+        fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Try the other option!`;
+        playLabSound('error');
+      }
+      document.getElementById('p73-q-score').textContent = Object.keys(state.p73Answered).length;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. MODULE 4: INTERACTIVE WATER CYCLE DIORAMA
+    // -------------------------------------------------------------------------
+    const wcCanvas = document.getElementById('waterCycleCanvas');
+    const wcCtx = wcCanvas.getContext('2d');
+    let wcVapour = [];
+    let wcRain = [];
+
+    function resizeCycleCanvas() {
+      if (!wcCanvas || !wcCanvas.parentElement) return;
+      const rect = wcCanvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        wcCanvas.width = rect.width;
+        wcCanvas.height = rect.height;
+        initWaterCycleParticles();
+      }
+    }
+
+    function initWaterCycleParticles() {
+      wcVapour = [];
+      wcRain = [];
+      const w = wcCanvas.width;
+      const h = wcCanvas.height;
+      for (let i = 0; i < 18; i++) {
+        wcVapour.push({
+          x: w * 0.1 + Math.random() * w * 0.35,
+          y: h * 0.45 + Math.random() * h * 0.35,
+          vy: -0.7 - Math.random() * 0.6
+        });
+      }
+      for (let i = 0; i < 32; i++) {
+        wcRain.push({
+          x: w * 0.58 + Math.random() * w * 0.32,
+          y: h * 0.25 + Math.random() * h * 0.5,
+          vy: 2.8 + Math.random() * 1.5
+        });
+      }
+    }
+
+    const cycleInfo = {
+      evaporation: {
+        badge: 'Stage 1: Evaporation',
+        title: 'Sun Heats the Sea & Wadis',
+        desc: 'The Sun warms liquid water in oceans, seas, and wadis. Surface particles gain heat energy and rise into the air as invisible water vapour (gas).'
+      },
+      condensation: {
+        badge: 'Stage 2: Condensation',
+        title: 'Water Vapour Cools into Clouds',
+        desc: 'High in the sky where the air is cold, water vapour loses heat energy, slows down, and condenses into millions of tiny liquid water droplets that form clouds.'
+      },
+      precipitation: {
+        badge: 'Stage 3: Precipitation',
+        title: 'Rain Falls Over Mountains & Land',
+        desc: 'When cloud droplets join together and grow too heavy to stay floating in the air, they fall back to Earth as precipitation (rain, snow, or hail).'
+      },
+      collection: {
+        badge: 'Stage 4: Collection',
+        title: 'Water Flows Back into Wadis & Seas',
+        desc: 'Rainwater collects in mountain streams, wadis, underground aquifers, and flows back into the sea—ready for the water cycle to repeat!'
+      }
+    };
+
+    function inspectCycleStage(stageKey) {
+      const info = cycleInfo[stageKey];
+      document.getElementById('cycle-stage-badge').textContent = info.badge;
+      document.getElementById('cycle-stage-title').textContent = info.title;
+      document.getElementById('cycle-stage-desc').textContent = info.desc;
+
+      state.cycleExplored.add(stageKey);
+      document.getElementById('cycle-explored-count').textContent = state.cycleExplored.size;
+      if (state.cycleExplored.size === 4) {
+        addXP('cycle_all_4', 30, 'Explored all 4 stages of the Water Cycle!');
+      }
+    }
+
+    function boostCycleStage(stageKey) {
+      state.cycleBoost = stageKey;
+      inspectCycleStage(stageKey);
+      playLabSound('drop');
+      setTimeout(() => { state.cycleBoost = null; }, 2500);
+    }
+
+    function animateWaterCycle() {
+      const w = wcCanvas.width;
+      const h = wcCanvas.height;
+      if (w > 0 && h > 0) {
+        wcCtx.clearRect(0, 0, w, h);
+
+        // 1. Shining Sun (Top Left)
+        const sunR = state.cycleBoost === 'evaporation' ? 36 : 28;
+        wcCtx.fillStyle = '#fbbf24';
+        wcCtx.beginPath();
+        wcCtx.arc(58, 55, sunR, 0, Math.PI * 2);
+        wcCtx.fill();
+
+        // 2. Mountains on Right (Jebel Akhdar / Hajar Mountains inspired!)
+        wcCtx.fillStyle = '#78716c';
+        wcCtx.beginPath();
+        wcCtx.moveTo(w * 0.52, h * 0.82);
+        wcCtx.lineTo(w * 0.72, h * 0.34);
+        wcCtx.lineTo(w * 0.92, h * 0.82);
+        wcCtx.closePath();
+        wcCtx.fill();
+
+        wcCtx.fillStyle = '#57534e';
+        wcCtx.beginPath();
+        wcCtx.moveTo(w * 0.72, h * 0.82);
+        wcCtx.lineTo(w * 0.88, h * 0.42);
+        wcCtx.lineTo(w * 1.05, h * 0.82);
+        wcCtx.closePath();
+        wcCtx.fill();
+
+        // 3. Green Coastal Land & Sea on Left
+        wcCtx.fillStyle = '#10b981';
+        wcCtx.beginPath();
+        wcCtx.moveTo(w * 0.42, h);
+        wcCtx.lineTo(w * 0.48, h * 0.78);
+        wcCtx.lineTo(w, h * 0.78);
+        wcCtx.lineTo(w, h);
+        wcCtx.closePath();
+        wcCtx.fill();
+
+        // Ocean / Sea
+        wcCtx.fillStyle = '#0284c7';
+        wcCtx.fillRect(0, h * 0.8, w * 0.48, h * 0.2);
+
+        // 4. Rising Evaporation Vapour Particles
+        const evapMult = state.cycleBoost === 'evaporation' ? 2.2 : 1;
+        wcVapour.forEach(v => {
+          v.y += v.vy * evapMult;
+          if (v.y < h * 0.25) {
+            v.y = h * 0.78;
+            v.x = w * 0.08 + Math.random() * w * 0.35;
+          }
+          wcCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          wcCtx.beginPath();
+          wcCtx.arc(v.x, v.y, 3.5, 0, Math.PI * 2);
+          wcCtx.fill();
+        });
+
+        // 5. Clouds (Condensation Zone)
+        const cloudColor = state.cycleBoost === 'condensation' ? '#cbd5e1' : '#ffffff';
+        wcCtx.fillStyle = cloudColor;
+        // Left fluffy cloud
+        wcCtx.beginPath();
+        wcCtx.arc(w * 0.38, h * 0.22, 24, 0, Math.PI * 2);
+        wcCtx.arc(w * 0.44, h * 0.2, 30, 0, Math.PI * 2);
+        wcCtx.arc(w * 0.5, h * 0.23, 22, 0, Math.PI * 2);
+        wcCtx.fill();
+
+        // Right rain cloud over mountains
+        wcCtx.fillStyle = '#94a3b8';
+        wcCtx.beginPath();
+        wcCtx.arc(w * 0.68, h * 0.2, 26, 0, Math.PI * 2);
+        wcCtx.arc(w * 0.75, h * 0.18, 32, 0, Math.PI * 2);
+        wcCtx.arc(w * 0.82, h * 0.21, 24, 0, Math.PI * 2);
+        wcCtx.fill();
+
+        // 6. Precipitation (Raindrops falling onto mountains)
+        const rainMult = state.cycleBoost === 'precipitation' ? 2.0 : 1;
+        wcCtx.strokeStyle = '#38bdf8';
+        wcCtx.lineWidth = 2;
+        wcRain.forEach(r => {
+          r.y += r.vy * rainMult;
+          if (r.y > h * 0.76) {
+            r.y = h * 0.24;
+            r.x = w * 0.62 + Math.random() * w * 0.24;
+          }
+          wcCtx.beginPath();
+          wcCtx.moveTo(r.x, r.y);
+          wcCtx.lineTo(r.x - 2, r.y + 8);
+          wcCtx.stroke();
+        });
+      }
+      requestAnimationFrame(animateWaterCycle);
+    }
+
+    function verifyWaterCycleModel() {
+      const m1 = document.getElementById('wc-model-1').value;
+      const m2 = document.getElementById('wc-model-2').value;
+      const m3 = document.getElementById('wc-model-3').value;
+      const fb = document.getElementById('wc-model-fb');
+
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+      if (m1 === 'evaporation' && m2 === 'condensation' && m3 === 'precipitation') {
+        fb.classList.add('bg-emerald-100', 'text-emerald-800');
+        fb.innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> Complete Water Cycle Model built! Evaporation → Condensation → Precipitation → Collection.`;
+        addXP('wc_model_built', 45, 'Built and verified the Water Cycle Model!');
+      } else {
+        fb.classList.add('bg-rose-100', 'text-rose-800');
+        fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Check each arrow! Liquid → Gas is Evaporation; Gas → Cloud is Condensation; Falling rain is Precipitation.`;
+        playLabSound('error');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. MODULE 5: 3-TIER MASTERY QUIZ & CERTIFICATE GENERATOR
+    // -------------------------------------------------------------------------
+    const masteryQuestions = [
+      {
+        tier: 'Tier 1 • Recall & Vocabulary',
+        badge: 'bg-sky-100 text-ocean-800',
+        q: '1. What is the gas called when liquid water evaporates?',
+        opts: ['Water vapour', 'Ice crystal', 'Liquid condensation'],
+        correct: 0,
+        fb: 'Correct! Liquid water changes into a gas called water vapour.'
+      },
+      {
+        tier: 'Tier 1 • Recall & Vocabulary',
+        badge: 'bg-sky-100 text-ocean-800',
+        q: '2. Which process is the reverse of evaporation?',
+        opts: ['Precipitation', 'Condensation', 'Melting'],
+        correct: 1,
+        fb: 'Yes! Condensation (gas → liquid) is the reverse of evaporation (liquid → gas).'
+      },
+      {
+        tier: 'Tier 2 • Fair Test & Application',
+        badge: 'bg-amber-100 text-amber-800',
+        q: '3. Salma puts two identical bowls with 150 ml of water outside. Bowl 1 is in direct sunlight; Bowl 2 is in the shade. Which bowl will dry up first?',
+        opts: [
+          'Bowl 1 in direct sunlight, because extra heat energy speeds up evaporation.',
+          'Bowl 2 in the shade, because shadows absorb water.',
+          'Both bowls will dry at the exact same minute.'
+        ],
+        correct: 0,
+        fb: 'Spot on! More heat energy makes surface water particles escape faster.'
+      },
+      {
+        tier: 'Tier 2 • Fair Test & Application',
+        badge: 'bg-amber-100 text-amber-800',
+        q: '4. Why must both glasses in our investigation start with the exact same 100 ml of water and be identical shapes?',
+        opts: [
+          'To make it a fair test where only temperature/location changes.',
+          'Because water cannot evaporate from 50 ml glasses.'
+        ],
+        correct: 0,
+        fb: 'Great scientific thinking! Keeping volume and glass shape the same ensures a fair test.'
+      },
+      {
+        tier: 'Tier 3 • TIMSS Particle-Model Reasoning',
+        badge: 'bg-purple-100 text-purple-800',
+        q: '5. On a hot day, cold juice inside a glass causes tiny water droplets to form on the OUTSIDE of the glass. Why does this happen?',
+        opts: [
+          'Water leaked through the solid glass wall.',
+          'Warm water vapour in the air touches the cold glass, loses heat energy, slows down, and condenses into liquid droplets.',
+          'The juice evaporated through the glass.'
+        ],
+        correct: 1,
+        fb: 'Brilliant TIMSS reasoning! Water vapour in the surrounding air cools on the cold glass and condenses.'
+      },
+      {
+        tier: 'Tier 3 • TIMSS Particle-Model Reasoning',
+        badge: 'bg-purple-100 text-purple-800',
+        q: '6. Describe what happens to the movement and spacing of water particles during evaporation.',
+        opts: [
+          'Particles gain heat energy, move faster, and move further apart to escape into the air.',
+          'Particles lose heat energy, stop moving, and pack tightly into rows.'
+        ],
+        correct: 0,
+        fb: 'Master-level answer! Heat energy makes particles move faster and further apart.'
+      }
+    ];
+
+    function renderMasteryQuiz() {
+      const container = document.getElementById('mastery-quiz-container');
+      container.innerHTML = masteryQuestions.map((item, idx) => `
+        <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${item.badge}">${item.tier}</span>
+            <span class="text-xs font-bold text-slate-400">Q${idx + 1}/6</span>
+          </div>
+          <p class="font-bold text-sm sm:text-base text-slate-900 mb-3">${item.q}</p>
+          <div class="space-y-2">
+            ${item.opts.map((opt, oIdx) => `
+              <button onclick="answerMastery(${idx}, ${oIdx}, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-ocean-500 text-xs sm:text-sm font-medium transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="m-fb-${idx}" class="hidden mt-3 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerMastery(qIdx, oIdx, btn) {
+      const item = masteryQuestions[qIdx];
+      const fb = document.getElementById('m-fb-' + qIdx);
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+      if (oIdx === item.correct) {
+        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        fb.classList.add('bg-emerald-100', 'text-emerald-900');
+        fb.innerHTML = `<i class="fa-solid fa-star text-sun-500 mr-1"></i> ${item.fb}`;
+        if (!state.masteryAnswered[qIdx]) {
+          state.masteryAnswered[qIdx] = true;
+          addXP('m_q_' + qIdx, 25, `Mastered Question ${qIdx + 1}!`);
+        }
+      } else {
+        fb.classList.add('bg-rose-100', 'text-rose-900');
+        fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Think about heat energy and particle spacing, then try again!`;
+        playLabSound('error');
+      }
+      document.getElementById('mastery-score').textContent = Object.keys(state.masteryAnswered).length;
+    }
+
+    function selectReflection(color) {
+      document.querySelectorAll('.ref-btn').forEach(b => b.classList.remove('ring-4', 'ring-ocean-500/40'));
+      document.getElementById('ref-' + color).classList.add('ring-4', 'ring-ocean-500/40');
+
+      addXP('reflection_done', 30, 'Completed Lesson 3.3 Self-Reflection!');
+
+      const rawName = document.getElementById('student-name-input').value.trim();
+      const displayName = rawName.length > 0 ? rawName : 'Altakween Young Scientist';
+      document.getElementById('cert-student-name').textContent = displayName;
+      document.getElementById('cert-xp').textContent = state.xp;
+
+      const summary = document.getElementById('cert-summary-text');
+      if (color === 'green') {
+        summary.textContent = 'Has successfully investigated evaporation, condensation, fair testing, and the water cycle, and can explain state changes using the particle model!';
+      } else if (color === 'yellow') {
+        summary.textContent = 'Has completed the Lesson 3.3 interactive labs and is ready to practice explaining condensation and fair test variables with confidence!';
+      } else {
+        summary.textContent = 'Has explored the Lesson 3.3 simulations and is ready to review the Particle Physics Lab together with their science teacher!';
+      }
+
+      const cert = document.getElementById('certificate-card');
+      cert.classList.remove('hidden');
+      cert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. INITIALIZATION ON WINDOW LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('resize', () => {
+      resizeWetSpotCanvas();
+      resizeEvapCanvas();
+      resizeCycleCanvas();
+    });
+
+    window.onload = function () {
+      renderGettingStartedQuestions();
+      renderVocabBank();
+      resizeWetSpotCanvas();
+      animateWetSpotVapour();
+
+      resizeEvapCanvas();
+      animateEvapCanvas();
+
+      renderP73Questions();
+
+      resizeCycleCanvas();
+      animateWaterCycle();
+
+      renderMasteryQuiz();
+    };
+  </script>
+</body>
+</html>
